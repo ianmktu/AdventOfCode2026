@@ -1,1 +1,16 @@
+# Compiled build artifacts (created by Cargo)
 /target
+
+# Your personal AoC puzzle inputs (AoC asks not to publish these publicly)
+/inputs
+
+# Rustfmt backup files
+**/*.rs.bk
+
+# OS junk files
+.DS_Store
+Thumbs.db
+
+# VS Code files
+.vscode
+.history
