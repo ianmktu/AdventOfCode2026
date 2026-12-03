@@ -4,15 +4,22 @@ use std::panic::Location;
 use std::path::Path;
 use std::{env, fs, io};
 
-pub fn read_file(path: impl AsRef<Path>) -> io::Result<Vec<String>> {
+pub fn read_file(path: impl AsRef<Path>, trim: bool) -> io::Result<Vec<String>> {
     let contents = fs::read_to_string(path)?;
-    let lines = contents
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty())
-        .map(str::to_owned)
-        .collect();
-    Ok(lines)
+    if trim {
+        Ok(contents
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(str::to_owned)
+            .collect())
+    } else {
+        Ok(contents
+            .lines()
+            .map(str::trim)
+            .map(str::to_owned)
+            .collect())
+    }
 }
 
 #[track_caller]
@@ -28,7 +35,11 @@ pub fn day_number_from_current_solution_file() -> Result<i32, ParseIntError> {
     Ok(day)
 }
 
-pub fn get_lines(day: i32, example: bool) -> Result<Vec<String>, Box<dyn Error>> {
+pub fn get_lines_not_trimmed(
+    day: i32,
+    trim: bool,
+    example: bool,
+) -> Result<Vec<String>, Box<dyn Error>> {
     let filename = if example {
         format!("day{:02}.example.txt", day)
     } else {
@@ -45,9 +56,13 @@ pub fn get_lines(day: i32, example: bool) -> Result<Vec<String>, Box<dyn Error>>
         println!("Path: {}", path.to_string_lossy());
     }
 
-    let lines = read_file(path)?;
+    let lines = read_file(path, trim)?;
     if example {
         println!("No. lines: {}", lines.len());
     }
     Ok(lines)
+}
+
+pub fn get_lines(day: i32, example: bool) -> Result<Vec<String>, Box<dyn Error>> {
+    get_lines_not_trimmed(day, true, example)
 }
